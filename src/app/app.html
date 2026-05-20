@@ -1,0 +1,44 @@
+<h1>Employee CRUD App (Enterprise Style Demo)</h1>
+
+<!-- FORM -->
+<div style="margin-bottom: 20px;">
+  <input [(ngModel)]="name" placeholder="Enter Name">
+  <input [(ngModel)]="email" placeholder="Enter Email">
+
+  <!-- CREATE MODE -->
+  <button *ngIf="!isEditMode" (click)="addEmployee()">
+    Add Employee
+  </button>
+
+  <!-- UPDATE MODE -->
+  <button *ngIf="isEditMode" (click)="updateEmployee()">
+    Update Employee
+  </button>
+
+  <!-- CANCEL -->
+  <button *ngIf="isEditMode" (click)="resetForm()">
+    Cancel
+  </button>
+</div>
+
+<hr>
+
+<!-- TABLE -->
+<table border="1" width="100%">
+  <tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Email</th>
+    <th>Actions</th>
+  </tr>
+
+  <tr *ngFor="let emp of employees()">
+    <td>{{ emp.id }}</td>
+    <td>{{ emp.name }}</td>
+    <td>{{ emp.email }}</td>
+    <td>
+      <button (click)="editEmployee(emp)">Edit</button>
+      <button (click)="deleteEmployee(emp.id)">Delete</button>
+    </td>
+  </tr>
+</table>
