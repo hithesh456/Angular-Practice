@@ -1,44 +1,19 @@
-<h1>Employee CRUD App (Enterprise Style Demo)</h1>
+<h1>Angular Routing Demo</h1>
 
-<!-- FORM -->
-<div style="margin-bottom: 20px;">
-  <input [(ngModel)]="name" placeholder="Enter Name">
-  <input [(ngModel)]="email" placeholder="Enter Email">
+<nav>
 
-  <!-- CREATE MODE -->
-  <button *ngIf="!isEditMode" (click)="addEmployee()">
-    Add Employee
-  </button>
+  <a routerLink="">Home</a> |
 
-  <!-- UPDATE MODE -->
-  <button *ngIf="isEditMode" (click)="updateEmployee()">
-    Update Employee
-  </button>
+  <a routerLink="/employees">
+    Employees
+  </a> |
 
-  <!-- CANCEL -->
-  <button *ngIf="isEditMode" (click)="resetForm()">
-    Cancel
-  </button>
-</div>
+  <a routerLink="/login">
+    Login
+  </a>
+
+</nav>
 
 <hr>
 
-<!-- TABLE -->
-<table border="1" width="100%">
-  <tr>
-    <th>ID</th>
-    <th>Name</th>
-    <th>Email</th>
-    <th>Actions</th>
-  </tr>
-
-  <tr *ngFor="let emp of employees()">
-    <td>{{ emp.id }}</td>
-    <td>{{ emp.name }}</td>
-    <td>{{ emp.email }}</td>
-    <td>
-      <button (click)="editEmployee(emp)">Edit</button>
-      <button (click)="deleteEmployee(emp.id)">Delete</button>
-    </td>
-  </tr>
-</table>
+<router-outlet></router-outlet>
