@@ -1,3 +1,137 @@
-<h2>Employees Works Successfully 🚀</h2>
+<h2>Employee CRUD - Reactive Forms</h2>
 
-<p>This page will contain CRUD operations.</p>
+<form
+  [formGroup]="employeeForm"
+  (ngSubmit)="saveEmployee()"
+>
+
+  <div>
+
+    <label>Name:</label>
+
+    <input
+      type="text"
+      formControlName="name"
+    >
+
+    @if (
+      employeeForm.get('name')?.touched &&
+      employeeForm.get('name')?.errors?.['required']
+    ) {
+
+      <p>Name is required</p>
+
+    }
+
+    @if (
+      employeeForm.get('name')?.touched &&
+      employeeForm.get('name')?.errors?.['minlength']
+    ) {
+
+      <p>Name must contain at least 3 characters</p>
+
+    }
+
+  </div>
+
+  <br>
+
+  <div>
+
+    <label>Email:</label>
+
+    <input
+      type="email"
+      formControlName="email"
+    >
+
+    @if (
+      employeeForm.get('email')?.touched &&
+      employeeForm.get('email')?.errors?.['required']
+    ) {
+
+      <p>Email is required</p>
+
+    }
+
+    @if (
+      employeeForm.get('email')?.touched &&
+      employeeForm.get('email')?.errors?.['email']
+    ) {
+
+      <p>Enter valid email</p>
+
+    }
+
+  </div>
+
+  <br>
+
+  <button
+    type="submit"
+    [disabled]="employeeForm.invalid"
+  >
+
+    @if (isEditMode) {
+      Update Employee
+    } @else {
+      Add Employee
+    }
+
+  </button>
+
+  @if (isEditMode) {
+
+    <button
+      type="button"
+      (click)="cancelEdit()"
+    >
+      Cancel
+    </button>
+
+  }
+
+</form>
+
+<hr>
+
+<table border="1">
+
+  <tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Email</th>
+    <th>Actions</th>
+  </tr>
+
+  @for (emp of employees; track emp.id) {
+
+    <tr>
+
+      <td>{{ emp.id }}</td>
+
+      <td>{{ emp.name }}</td>
+
+      <td>{{ emp.email }}</td>
+
+      <td>
+
+        <button
+          (click)="editEmployee(emp)"
+        >
+          Edit
+        </button>
+
+        <button
+          (click)="deleteEmployee(emp.id)"
+        >
+          Delete
+        </button>
+
+      </td>
+
+    </tr>
+
+  }
+
+</table>
