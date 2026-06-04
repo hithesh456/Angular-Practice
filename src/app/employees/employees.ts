@@ -3,10 +3,15 @@ import { CommonModule } from '@angular/common';
 
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
+import { EmployeeFormComponent } from '../employee-form/employee-form';
+import { EmployeeTableComponent } from '../employee-table/employee-table';
+
+import { EmployeeService } from '../services/employee.service';
+
 @Component({
   selector: 'app-employees',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, EmployeeFormComponent, EmployeeTableComponent],
   templateUrl: './employees.html',
   styleUrl: './employees.css',
 })
@@ -17,20 +22,23 @@ export class EmployeesComponent {
 
   editId: number | null = null;
 
-  employees = [
-    {
-      id: 1,
-      name: 'John',
-      email: 'john@gmail.com',
-    },
-  ];
+  employees: any[] = [];
 
-  constructor(private fb: FormBuilder) {
+  constructor(
+    private fb: FormBuilder,
+    private employeeService: EmployeeService,
+  ) {
     this.employeeForm = this.fb.group({
       name: ['', [Validators.required, Validators.minLength(3)]],
 
       email: ['', [Validators.required, Validators.email]],
     });
+
+    this.loadEmployees();
+  }
+
+  loadEmployees() {
+    this.employees = this.employeeService.getEmployees();
   }
 
   saveEmployee() {
@@ -47,14 +55,16 @@ export class EmployeesComponent {
 
   addEmployee() {
     const newEmployee = {
-      id: this.employees.length + 1,
+      id: Date.now(),
 
       name: this.employeeForm.value.name,
 
       email: this.employeeForm.value.email,
     };
 
-    this.employees.push(newEmployee);
+    this.employeeService.addEmployee(newEmployee);
+
+    this.loadEmployees();
 
     this.employeeForm.reset();
   }
@@ -71,17 +81,27 @@ export class EmployeesComponent {
   }
 
   updateEmployee() {
-    const index = this.employees.findIndex((emp) => emp.id === this.editId);
+    this.employeeService.updateEmployee({
+      id: this.editId!,
 
-    if (index !== -1) {
-      this.employees[index] = {
-        id: this.editId!,
-        name: this.employeeForm.value.name,
-        email: this.employeeForm.value.email,
-      };
-    }
+      name: this.employeeForm.value.name,
+
+      email: this.employeeForm.value.email,
+    });
+
+    this.loadEmployees();
 
     this.cancelEdit();
+  }
+
+  deleteEmployee(id: number) {
+    this.employeeService.deleteEmployee(id);
+
+    this.loadEmployees();
+
+    if (this.editId === id) {
+      this.cancelEdit();
+    }
   }
 
   cancelEdit() {
@@ -90,13 +110,5 @@ export class EmployeesComponent {
     this.editId = null;
 
     this.employeeForm.reset();
-  }
-
-  deleteEmployee(id: number) {
-    this.employees = this.employees.filter((emp) => emp.id !== id);
-
-    if (this.editId === id) {
-      this.cancelEdit();
-    }
   }
 }

@@ -1,0 +1,40 @@
+<table border="1">
+
+  <tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Email</th>
+    <th>Actions</th>
+  </tr>
+
+  @for (emp of employees; track emp.id) {
+
+    <tr>
+
+      <td>{{ emp.id }}</td>
+
+      <td>{{ emp.name }}</td>
+
+      <td>{{ emp.email }}</td>
+
+      <td>
+
+        <button
+          (click)="editEmployee.emit(emp)"
+        >
+          Edit
+        </button>
+
+        <button
+          (click)="deleteEmployee.emit(emp.id)"
+        >
+          Delete
+        </button>
+
+      </td>
+
+    </tr>
+
+  }
+
+</table>
