@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -7,6 +7,7 @@ import { EmployeeFormComponent } from '../employee-form/employee-form';
 import { EmployeeTableComponent } from '../employee-table/employee-table';
 
 import { EmployeeService } from '../services/employee.service';
+import { ApiService } from '../services/api.service';
 
 @Component({
   selector: 'app-employees',
@@ -15,7 +16,7 @@ import { EmployeeService } from '../services/employee.service';
   templateUrl: './employees.html',
   styleUrl: './employees.css',
 })
-export class EmployeesComponent {
+export class EmployeesComponent implements OnInit {
   employeeForm: FormGroup;
 
   isEditMode = false;
@@ -27,14 +28,32 @@ export class EmployeesComponent {
   constructor(
     private fb: FormBuilder,
     private employeeService: EmployeeService,
+    private apiService: ApiService,
   ) {
     this.employeeForm = this.fb.group({
       name: ['', [Validators.required, Validators.minLength(3)]],
-
       email: ['', [Validators.required, Validators.email]],
     });
+  }
 
-    this.loadEmployees();
+  ngOnInit() {
+    this.apiService.getUsers().subscribe({
+      next: (data: any) => {
+        console.log('API Response:', data);
+
+        this.employees = data.map((user: any) => ({
+          id: user.id,
+          name: user.name,
+          email: user.email,
+        }));
+      },
+
+      error: (err) => {
+        console.error('API Error', err);
+
+        this.loadEmployees();
+      },
+    });
   }
 
   loadEmployees() {
@@ -62,9 +81,7 @@ export class EmployeesComponent {
       email: this.employeeForm.value.email,
     };
 
-    this.employeeService.addEmployee(newEmployee);
-
-    this.loadEmployees();
+    this.employees.push(newEmployee);
 
     this.employeeForm.reset();
   }
@@ -81,23 +98,23 @@ export class EmployeesComponent {
   }
 
   updateEmployee() {
-    this.employeeService.updateEmployee({
-      id: this.editId!,
+    const index = this.employees.findIndex((emp) => emp.id === this.editId);
 
-      name: this.employeeForm.value.name,
+    if (index !== -1) {
+      this.employees[index] = {
+        id: this.editId!,
 
-      email: this.employeeForm.value.email,
-    });
+        name: this.employeeForm.value.name,
 
-    this.loadEmployees();
+        email: this.employeeForm.value.email,
+      };
+    }
 
     this.cancelEdit();
   }
 
   deleteEmployee(id: number) {
-    this.employeeService.deleteEmployee(id);
-
-    this.loadEmployees();
+    this.employees = this.employees.filter((emp) => emp.id !== id);
 
     if (this.editId === id) {
       this.cancelEdit();
