@@ -6,7 +6,6 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { EmployeeFormComponent } from '../employee-form/employee-form';
 import { EmployeeTableComponent } from '../employee-table/employee-table';
 
-import { EmployeeService } from '../services/employee.service';
 import { ApiService } from '../services/api.service';
 
 @Component({
@@ -19,15 +18,14 @@ import { ApiService } from '../services/api.service';
 export class EmployeesComponent implements OnInit {
   employeeForm: FormGroup;
 
+  employees: any[] = [];
+
   isEditMode = false;
 
   editId: number | null = null;
 
-  employees: any[] = [];
-
   constructor(
     private fb: FormBuilder,
-    private employeeService: EmployeeService,
     private apiService: ApiService,
   ) {
     this.employeeForm = this.fb.group({
@@ -37,27 +35,22 @@ export class EmployeesComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.loadUsers();
+  }
+
+  loadUsers() {
     this.apiService.getUsers().subscribe({
       next: (data: any) => {
-        console.log('API Response:', data);
-
         this.employees = data.map((user: any) => ({
           id: user.id,
           name: user.name,
           email: user.email,
         }));
       },
-
       error: (err) => {
-        console.error('API Error', err);
-
-        this.loadEmployees();
+        console.error(err);
       },
     });
-  }
-
-  loadEmployees() {
-    this.employees = this.employeeService.getEmployees();
   }
 
   saveEmployee() {
@@ -74,16 +67,24 @@ export class EmployeesComponent implements OnInit {
 
   addEmployee() {
     const newEmployee = {
-      id: Date.now(),
-
       name: this.employeeForm.value.name,
-
       email: this.employeeForm.value.email,
     };
 
-    this.employees.push(newEmployee);
+    this.apiService.createUser(newEmployee).subscribe({
+      next: (response: any) => {
+        this.employees.unshift({
+          id: response.id || Date.now(),
+          ...newEmployee,
+        });
 
-    this.employeeForm.reset();
+        this.employeeForm.reset();
+      },
+
+      error: (err) => {
+        console.error(err);
+      },
+    });
   }
 
   editEmployee(emp: any) {
@@ -98,27 +99,41 @@ export class EmployeesComponent implements OnInit {
   }
 
   updateEmployee() {
-    const index = this.employees.findIndex((emp) => emp.id === this.editId);
+    const updatedEmployee = {
+      id: this.editId,
 
-    if (index !== -1) {
-      this.employees[index] = {
-        id: this.editId!,
+      name: this.employeeForm.value.name,
 
-        name: this.employeeForm.value.name,
+      email: this.employeeForm.value.email,
+    };
 
-        email: this.employeeForm.value.email,
-      };
-    }
+    this.apiService.updateUser(updatedEmployee).subscribe({
+      next: () => {
+        const index = this.employees.findIndex((emp) => emp.id === this.editId);
 
-    this.cancelEdit();
+        if (index !== -1) {
+          this.employees[index] = updatedEmployee;
+        }
+
+        this.cancelEdit();
+      },
+
+      error: (err) => {
+        console.error(err);
+      },
+    });
   }
 
   deleteEmployee(id: number) {
-    this.employees = this.employees.filter((emp) => emp.id !== id);
+    this.apiService.deleteUser(id).subscribe({
+      next: () => {
+        this.employees = this.employees.filter((emp) => emp.id !== id);
+      },
 
-    if (this.editId === id) {
-      this.cancelEdit();
-    }
+      error: (err) => {
+        console.error(err);
+      },
+    });
   }
 
   cancelEdit() {

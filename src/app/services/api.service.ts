@@ -13,4 +13,16 @@ export class ApiService {
   getUsers() {
     return this.http.get(this.apiUrl);
   }
+
+  createUser(user: any) {
+    return this.http.post(this.apiUrl, user);
+  }
+
+  updateUser(user: any) {
+    return this.http.put(`${this.apiUrl}/${user.id}`, user);
+  }
+
+  deleteUser(id: number) {
+    return this.http.delete(`${this.apiUrl}/${id}`);
+  }
 }
