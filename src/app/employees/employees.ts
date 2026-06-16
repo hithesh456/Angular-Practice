@@ -73,7 +73,7 @@ export class EmployeesComponent implements OnInit {
 
     this.apiService.createUser(newEmployee).subscribe({
       next: (response: any) => {
-        this.employees.unshift({
+        this.employees.push({
           id: response.id || Date.now(),
           ...newEmployee,
         });

@@ -1,92 +1,66 @@
-<form
-  [formGroup]="employeeForm"
-  (ngSubmit)="save.emit()"
->
+<mat-card class="form-card">
 
-  <div>
+  <h2>Employee Form</h2>
 
-    <label>Name:</label>
+  <form [formGroup]="employeeForm" (ngSubmit)="save.emit()">
 
-    <input
-      type="text"
-      formControlName="name"
-    >
+    <!-- NAME -->
+    <mat-form-field appearance="outline" class="full-width">
 
-    @if (
-      employeeForm.get('name')?.touched &&
-      employeeForm.get('name')?.errors?.['required']
-    ) {
+      <mat-label>Name</mat-label>
 
-      <p>Name is required</p>
+      <input matInput formControlName="name" />
 
-    }
+      <mat-error *ngIf="employeeForm.get('name')?.hasError('required')">
+        Name is required
+      </mat-error>
 
-    @if (
-      employeeForm.get('name')?.touched &&
-      employeeForm.get('name')?.errors?.['minlength']
-    ) {
+      <mat-error *ngIf="employeeForm.get('name')?.hasError('minlength')">
+        Minimum 3 characters required
+      </mat-error>
 
-      <p>Name must contain at least 3 characters</p>
+    </mat-form-field>
 
-    }
+    <!-- EMAIL -->
+    <mat-form-field appearance="outline" class="full-width">
 
-  </div>
+      <mat-label>Email</mat-label>
 
-  <br>
+      <input matInput formControlName="email" />
 
-  <div>
+      <mat-error *ngIf="employeeForm.get('email')?.hasError('required')">
+        Email is required
+      </mat-error>
 
-    <label>Email:</label>
+      <mat-error *ngIf="employeeForm.get('email')?.hasError('email')">
+        Enter valid email
+      </mat-error>
 
-    <input
-      type="email"
-      formControlName="email"
-    >
+    </mat-form-field>
 
-    @if (
-      employeeForm.get('email')?.touched &&
-      employeeForm.get('email')?.errors?.['required']
-    ) {
+    <!-- BUTTONS -->
+    <div class="btn-row">
 
-      <p>Email is required</p>
+      <button
+        mat-raised-button
+        color="primary"
+        type="submit"
+        [disabled]="employeeForm.invalid"
+      >
+        {{ isEditMode ? 'Update Employee' : 'Add Employee' }}
+      </button>
 
-    }
+      <button
+        mat-button
+        type="button"
+        (click)="cancel.emit()"
+        *ngIf="isEditMode"
+      >
+        Cancel
+      </button>
 
-    @if (
-      employeeForm.get('email')?.touched &&
-      employeeForm.get('email')?.errors?.['email']
-    ) {
+    </div>
 
-      <p>Enter valid email</p>
+  </form>
 
-    }
-
-  </div>
-
-  <br>
-
-  <button
-    type="submit"
-    [disabled]="employeeForm.invalid"
-  >
-
-    @if (isEditMode) {
-      Update Employee
-    } @else {
-      Add Employee
-    }
-
-  </button>
-
-  @if (isEditMode) {
-
-    <button
-      type="button"
-      (click)="cancel.emit()"
-    >
-      Cancel
-    </button>
-
-  }
-
-</form>
+</mat-card>
